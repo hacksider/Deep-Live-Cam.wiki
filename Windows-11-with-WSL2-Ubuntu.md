@@ -24,13 +24,7 @@ usbipd attach --wsl --busid x-x # Replace x-x with your webcam's bus ID
 ## 3. Rebuild WSL2 Ubuntu Kernel with USB and Webcam Modules  
   
 Follow these steps to rebuild the kernel:  
-  
-1. Start with this guide: [https://github.com/PINTO0309/wsl2_linux_kernel_usbcam_enable_conf](https://github.com/PINTO0309/wsl2_linux_kernel_usbcam_enable_conf)  
-  
-2. When you reach the `sudo wget [github.com](http://github.com/)...PINTO0309` step, which won't work for newer kernel versions, follow this video instead or alternatively follow the video tutorial from the beginning: 
-[https://www.youtube.com/watch?v=t_YnACEPmrM](https://www.youtube.com/watch?v=t_YnACEPmrM)  
-  
-Additional info: [https://askubuntu.com/questions/1413377/camera-not-working-in-cheese-in-wsl2](https://askubuntu.com/questions/1413377/camera-not-working-in-cheese-in-wsl2)  
+[guide](https://github.com/ctch3ng/Setting-up-Ubuntu-24.04-LTS-via-WSL-2-for-Google-s-Coral-USB-Accelerator/blob/main/WSL-Kernel-with-Web-Cam-Support.md) 
   
 3. After rebuilding, restart WSL with the new kernel. 
   
@@ -42,9 +36,9 @@ Additional info: [https://askubuntu.com/questions/1413377/camera-not-working-in-
 git clone [https://github.com/hacksider/Deep-Live-Cam](https://github.com/hacksider/Deep-Live-Cam)  
 ```  
   
-2. Follow the installation instructions in the repository, including cuda toolkit 11.8, make 100% sure it's not cuda toolkit 12.x.  
+2. Follow the installation instructions in the repository, including cuda toolkit  
    
-## 5. Verify and Load Kernel Modules  
+## 5. Verify Kernel Module for Webcam is available 
   
 1. Check if USB and webcam modules are built into the kernel:  
   
@@ -52,20 +46,7 @@ git clone [https://github.com/hacksider/Deep-Live-Cam](https://github.com/hacksi
 zcat /proc/config.gz | grep -i "CONFIG_USB_VIDEO_CLASS"  
 ```  
   
-2. If modules are loadable (m), not built-in (y), check if the file exists:  
-  
-```bash  
-ls /lib/modules/$(uname -r)/kernel/drivers/media/usb/uvc/  
-```  
-  
-3. Load the module and check for errors (optional if built-in):  
-  
-```bash  
-sudo modprobe uvcvideo  
-dmesg | tail  
-```  
-  
-4. Verify video devices:  
+2. Verify video devices:  
   
 ```bash  
 sudo ls -al /dev/video*  
@@ -103,20 +84,12 @@ sudo udevadm control --reload-rules && sudo udevadm trigger
   
 5. Start Deep-Live-Cam with `python run.py --execution-provider cuda --max-memory 8` where 8 can be changed to the number of GB VRAM of your GPU has, minus 1-2GB. If you have a RTX3080 with 10GB I suggest adding 8GB. Leave some left for Windows.
 
-## Final Notes  
-  
-- Steps 6 and 7 may be optional if the modules are built into the kernel and permissions are already set correctly.  
-- Always ensure you're using compatible versions of CUDA, ONNX, and other dependencies.  
-- If issues persist, consider checking the Deep-Live-Cam project's specific requirements and troubleshooting steps.  
-  
-By following these steps, you should have a WSL2 Ubuntu environment with USB webcam support ready for the Deep-Live-Cam project. If you encounter any issues, refer back to the specific error messages and troubleshooting steps provided.
-
 ## Troubleshooting CUDA Issues  
 
 If you encounter this error:  
   
 ```  
-[ONNXRuntimeError] : 1 : FAIL : Failed to load library [libonnxruntime_providers_cuda.so](http://libonnxruntime_providers_cuda.so/) with error: libcufft.so.10: cannot open shared object file: No such file or directory  
+[ONNXRuntimeError] : 1 : FAIL : Failed to load library libonnxruntime_providers_cuda.so with error: libcufft.so.10: cannot open shared object file: No such file or directory  
 ```  
   
 Follow these steps:  
